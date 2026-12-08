@@ -106,6 +106,9 @@ describe("colorComboTitle", () => {
     const d = colorComboDescription("Gray", "Navy Blue");
     expect(d).toContain("gray with navy blue trim");
     expect(d).toContain(`${evaColors.length} base and ${edgeColors.length} trim colors`);
-    expect(d).toContain("Free shipping on orders over $200");
+    expect(d).not.toMatch(/free shipping/i);
+    expect(colorComboDescription("Gray", "Navy Blue", new Map([["shipping:freeFrom", 200]]))).toContain(
+      "Free shipping on orders over $200",
+    );
   });
 });

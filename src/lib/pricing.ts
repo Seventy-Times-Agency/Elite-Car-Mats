@@ -118,39 +118,46 @@ export function getAccessoryPrice(
 }
 
 /**
- * Shipping: flat fee, free once the merchandise subtotal (after promo)
- * reaches the threshold. Both are admin-editable under the pseudo-profile
- * `shipping` (rows `shipping:fee`, `shipping:freeFrom`). Fee 0 = free
- * shipping on every order; threshold 0 = no threshold (fee always).
+ * Shipping: flat fee per order, higher when the order holds a trunk mat
+ * (the trunk piece needs a much bigger, pricier parcel). Admin-editable
+ * under the pseudo-profile `shipping`: rows `shipping:fee`,
+ * `shipping:trunkFee`, `shipping:freeFrom`. Threshold 0 = no free
+ * shipping at all (the default since December 2026).
  */
-export const SHIPPING_FEE = 15;
-export const FREE_SHIPPING_FROM = 200;
+export const SHIPPING_FEE = 25;
+export const TRUNK_SHIPPING_FEE = 35;
+export const FREE_SHIPPING_FROM = 0;
 
 export interface ShippingSettings {
   fee: number;
+  trunkFee: number;
   freeFrom: number;
+}
+
+function finiteOr(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 export function getShippingSettings(
   overrides?: PriceOverrideMap,
 ): ShippingSettings {
-  const fee = overrides?.get("shipping:fee");
-  const freeFrom = overrides?.get("shipping:freeFrom");
   return {
-    fee: typeof fee === "number" && Number.isFinite(fee) ? fee : SHIPPING_FEE,
-    freeFrom:
-      typeof freeFrom === "number" && Number.isFinite(freeFrom)
-        ? freeFrom
-        : FREE_SHIPPING_FROM,
+    fee: finiteOr(overrides?.get("shipping:fee"), SHIPPING_FEE),
+    trunkFee: finiteOr(overrides?.get("shipping:trunkFee"), TRUNK_SHIPPING_FEE),
+    freeFrom: finiteOr(overrides?.get("shipping:freeFrom"), FREE_SHIPPING_FROM),
   };
 }
 
-/** `{fee}` / `{freeFrom}` for the shipping copy in the dictionaries. */
+/** `{fee}` / `{trunkFee}` / `{freeFrom}` for the shipping copy in the dictionaries. */
 export function shippingCopyVars(
   overrides?: PriceOverrideMap,
-): { fee: string; freeFrom: string } {
-  const { fee, freeFrom } = getShippingSettings(overrides);
-  return { fee: formatPrice(fee), freeFrom: formatPrice(freeFrom) };
+): { fee: string; trunkFee: string; freeFrom: string } {
+  const { fee, trunkFee, freeFrom } = getShippingSettings(overrides);
+  return {
+    fee: formatPrice(fee),
+    trunkFee: formatPrice(trunkFee),
+    freeFrom: formatPrice(freeFrom),
+  };
 }
 
 /**
@@ -163,18 +170,25 @@ export function shippingKeyFor(item: CartItem): string {
   return `${findProfileByModelId(item.modelId)}.${item.matSet}`;
 }
 
+/** Mat sets that include the trunk piece ship at the trunk fee. */
+export function isTrunkShippingKey(key: string): boolean {
+  return key.endsWith(".cargo") || key.endsWith(".full-cargo");
+}
+
 /** Shipping fee of one product bought on its own (threshold aside). */
 export function productShippingFee(key: string, overrides?: PriceOverrideMap): number {
   const ov = overrides?.get(`shipping:${key}`);
   if (typeof ov === "number" && Number.isFinite(ov)) return ov;
-  return getShippingSettings(overrides).fee;
+  const { fee, trunkFee } = getShippingSettings(overrides);
+  return isTrunkShippingKey(key) ? trunkFee : fee;
 }
 
 /**
  * Shipping for an order. Everything ships in one parcel, so the order
- * pays the highest fee among its products (not the sum), and nothing
- * once the merchandise subtotal (already net of promo) reaches the
- * free-shipping threshold. Without `keys` the default fee applies.
+ * pays the highest fee among its products (not the sum) — any trunk mat
+ * lifts the whole order to the trunk fee. Free only when an admin sets a
+ * threshold and the merchandise subtotal (net of promo) reaches it.
+ * Without `keys` the default fee applies.
  */
 export function shippingFor(
   merchandiseUsd: number,

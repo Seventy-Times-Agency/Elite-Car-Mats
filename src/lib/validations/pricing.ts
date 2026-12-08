@@ -40,11 +40,11 @@ export const priceOverrideUpsertSchema = z.union([
     matSet: z.enum(ACCESSORY_SLUGS),
     price: priceField,
   }),
-  // Shipping fee and free-shipping threshold — see getShippingSettings.
+  // Shipping fees and free-shipping threshold — see getShippingSettings.
   z.object({
     profile: z.literal("shipping"),
     matSet: z.union([
-      z.enum(["fee", "freeFrom"]),
+      z.enum(["fee", "trunkFee", "freeFrom"]),
       // Per-product fee: `<profile>.<matSet>` or `accessory.<slug>`.
       z.string().regex(
         /^(standard|pickup|twoSeater|semi|minivan)\.(front|full|cargo|full-cargo)$/,

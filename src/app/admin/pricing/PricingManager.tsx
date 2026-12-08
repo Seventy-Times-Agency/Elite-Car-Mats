@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/I18nProvider";
 import { localizeMatSet, localizeMatSetDesc } from "@/i18n/labels";
-import { formatPrice } from "@/lib/pricing";
+import { formatPrice, isTrunkShippingKey } from "@/lib/pricing";
 
 export interface PriceRowData {
   /** `${profile}:${matSet}` — also the price-override key. */
@@ -58,7 +58,7 @@ export function PricingManager({
   shipping,
 }: {
   sections: PriceSection[];
-  shipping: { fee: number; freeFrom: number };
+  shipping: { fee: number; trunkFee: number; freeFrom: number };
 }) {
   const t = useT();
   const router = useRouter();
@@ -112,7 +112,8 @@ export function PricingManager({
       if (ok && r.shipping && ship !== r.shipping.value) {
         // Same as the store-wide fee → drop the product's own fee so it
         // keeps following the default when that changes.
-        ok = await saveOverride("shipping", r.shipping.key, ship === shipping.fee ? null : ship);
+        const rowDefault = isTrunkShippingKey(r.shipping.key) ? shipping.trunkFee : shipping.fee;
+        ok = await saveOverride("shipping", r.shipping.key, ship === rowDefault ? null : ship);
       }
       if (!ok) {
         setError(t("admin.pricingErrSave"));
@@ -265,27 +266,33 @@ function ShippingRules({
   busy,
   start,
 }: {
-  shipping: { fee: number; freeFrom: number };
+  shipping: { fee: number; trunkFee: number; freeFrom: number };
   busy: boolean;
   start: (fn: () => Promise<void>) => void;
 }) {
   const t = useT();
   const router = useRouter();
   const [fee, setFee] = useState(String(shipping.fee));
+  const [trunkFee, setTrunkFee] = useState(String(shipping.trunkFee));
   const [freeFrom, setFreeFrom] = useState(String(shipping.freeFrom));
   const [err, setErr] = useState<string | null>(null);
-  const dirty = money(fee) !== shipping.fee || money(freeFrom) !== shipping.freeFrom;
+  const dirty =
+    money(fee) !== shipping.fee ||
+    money(trunkFee) !== shipping.trunkFee ||
+    money(freeFrom) !== shipping.freeFrom;
 
   const save = () => {
     const f = money(fee);
+    const tf = money(trunkFee);
     const ff = money(freeFrom);
-    if (f === null || ff === null) {
+    if (f === null || tf === null || ff === null) {
       setErr(t("admin.pricingErrInvalid"));
       return;
     }
     start(async () => {
       const ok =
         (f === shipping.fee || (await saveOverride("shipping", "fee", f))) &&
+        (tf === shipping.trunkFee || (await saveOverride("shipping", "trunkFee", tf))) &&
         (ff === shipping.freeFrom || (await saveOverride("shipping", "freeFrom", ff)));
       setErr(ok ? null : t("admin.pricingErrSave"));
       if (ok) router.refresh();
@@ -299,6 +306,13 @@ function ShippingRules({
       </h2>
       <div className="admin-card px-4 py-4 flex flex-wrap items-end gap-4">
         <MoneyInput label={t("admin.shippingFee")} value={fee} onChange={setFee} onEnter={save} wide />
+        <MoneyInput
+          label={t("admin.shippingTrunkFee")}
+          value={trunkFee}
+          onChange={setTrunkFee}
+          onEnter={save}
+          wide
+        />
         <MoneyInput
           label={t("admin.shippingFreeFrom")}
           value={freeFrom}

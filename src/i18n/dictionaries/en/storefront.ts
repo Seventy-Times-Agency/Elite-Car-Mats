@@ -20,7 +20,7 @@ export const storefront: Dict = {
   "nav.skipToContent": "Skip to main content",
   "ann.aria": "Site announcements",
   "ann.ships": "Ships from Rochester, NY",
-  "ann.freeShipping": "Free shipping over {freeFrom}",
+  "ann.freeShipping": "U.S. shipping {fee} · {trunkFee} with a trunk mat",
   "ann.returns": "30-day returns",
   "trust.secure": "Secure Stripe checkout",
   "trust.returns": "30-day returns",
@@ -76,7 +76,7 @@ export const storefront: Dict = {
     "Usually 2–3 business days. Once cut, the set ships the same or next day from our Rochester, NY workshop. In busy periods production can take longer — if it does, we'll contact you right after your order with the exact date.",
   "prod.faq.shipping.q": "How fast will I get my order?",
   "prod.faq.shipping.a":
-    "USPS / UPS to all 50 states — {fee} flat, free on orders of {freeFrom} or more. Typically 3–7 business days after dispatch. You'll get a tracking number by email the moment the package leaves us.",
+    "USPS / UPS to all 50 states — {fee} per order, {trunkFee} if the order includes a trunk mat (it ships in a much larger box). Typically 3–7 business days after dispatch. You'll get a tracking number by email the moment the package leaves us.",
   "prod.faq.wash.q": "How do I clean them?",
   "prod.faq.wash.a":
     "Pull them out, hose them down, and let them dry. EVA doesn't soak up water, so there's no waiting for fabric to dry. Mild soap is fine for stubborn dirt — no harsh solvents, no power-washer at point-blank range.",
@@ -94,7 +94,7 @@ export const storefront: Dict = {
   "hero.titleLine2": "cut for",
   "hero.titleLine3": "your exact car.",
   "hero.subtitle":
-    "Premium EVA, hand-cut to your model's dedicated pattern and hand-sewn in Rochester, NY. Made to order — from $89, free shipping over {freeFrom}.",
+    "Premium EVA, hand-cut to your model's dedicated pattern and hand-sewn in Rochester, NY. Made to order — from $89, shipped to all 50 states.",
   "hero.learnMore": "How it's made",
   "hero.statModels": "Patterns",
   "hero.statLifespan": "Lifespan",
@@ -549,7 +549,7 @@ export const storefront: Dict = {
     "The edging is double-stitched with high-tensile thread, a badge with your car's logo is set, and an ELITECARMATS.US tag is sewn on the side.",
   "process.s4Title": "Shipped across the USA",
   "process.s4Desc":
-    "Packed in a heavy kraft mailer and shipped via USPS or UPS Ground, usually within 2–3 business days. Free US shipping on orders of {freeFrom} or more.",
+    "Packed in a heavy kraft mailer and shipped via USPS or UPS Ground, usually within 2–3 business days. U.S. shipping is {fee} per order, {trunkFee} with a trunk mat.",
   "process.cta": "Build my set",
   "materials.label": "Materials",
   "materials.title": "What your set is made of",
@@ -602,9 +602,9 @@ export const storefront: Dict = {
   "features.f5Title": "Odor-free",
   "features.f5Desc":
     "EVA doesn't smell like rubber and emits no VOCs. REACH-compliant — safe for cars with kids.",
-  "features.f6Title": "Free shipping over {freeFrom}",
+  "features.f6Title": "Shipping to all 50 states",
   "features.f6Desc":
-    "USPS / UPS Ground anywhere in the USA — {fee} flat, free on orders of {freeFrom} or more.",
+    "USPS / UPS Ground anywhere in the USA — {fee} per order, {trunkFee} if it includes a trunk mat.",
   "gallery.label": "Our Work",
   "gallery.title": "Sets built for different rides",
   "gallery.subtitle":
@@ -679,7 +679,7 @@ export const storefront: Dict = {
     "2-year manufacturer warranty on all materials and stitching. If you find a manufacturing defect during the warranty period — a crack, stitch separation, edge deformation — we'll replace the mat or set free of charge. Normal wear (worn heel areas, heel scuffs) is not covered, but this is a natural process and takes 4–5 years of active use with EVA.",
   "faq.q7": "How fast is shipping and how much does it cost?",
   "faq.a7":
-    "We usually ship within 2–3 business days of payment; in busy periods it can take longer, and we'll let you know the exact date right after your order. Within the USA, USPS / UPS Ground — 3–7 business days, {fee} flat, free on orders of {freeFrom} or more. A tracking link is emailed the moment the package leaves. Shipping to Canada or Mexico is available on request — email us before ordering.",
+    "We usually ship within 2–3 business days of payment; in busy periods it can take longer, and we'll let you know the exact date right after your order. Within the USA, USPS / UPS Ground — 3–7 business days, {fee} per order, {trunkFee} if the order includes a trunk mat. A tracking link is emailed the moment the package leaves. Shipping to Canada or Mexico is available on request — email us before ordering.",
   "faq.q8": "Can I return or exchange my mats?",
   "faq.a8":
     "Yes, within 30 days of delivery. Mats must be in original packaging, with no signs of use or odors. Refunds are processed within 5 business days of us receiving the return. If you picked the wrong set or color, we do a free exchange — you only cover the return shipping.",
@@ -780,7 +780,7 @@ export const storefront: Dict = {
   "legal.updatedLabel": "Last updated",
   "delivery.metaTitle": "Shipping",
   "delivery.metaDesc":
-    "Elite Car Mats shipping terms for the U.S.: USPS / UPS, {fee} flat, free on orders of {freeFrom} or more.",
+    "Elite Car Mats shipping terms for the U.S.: USPS / UPS, {fee} per order, {trunkFee} for orders with a trunk mat.",
   "delivery.title": "Shipping",
   "delivery.intro":
     "We usually ship orders from Rochester, NY within 2–3 business days of payment. Every set is made by hand, so in busy periods production can take longer — if so, we'll contact you right after your order with the exact date. Shipping nationwide across the United States.",
@@ -794,7 +794,7 @@ export const storefront: Dict = {
   "delivery.t3": "available on request — email us",
   "delivery.costH": "Cost",
   "delivery.c1Pre": "{fee}",
-  "delivery.c1": "standard U.S. shipping; free on orders of {freeFrom} or more",
+  "delivery.c1": "standard U.S. shipping per order; {trunkFee} if the order includes a trunk mat (trunk-only or complete set) — it ships in a much larger box",
   "delivery.c2": "No hidden fees — the total you see at checkout is final",
   "delivery.c3": "Expedited shipping available on request",
   "delivery.whereH": "Where we ship",
@@ -966,7 +966,7 @@ export const storefront: Dict = {
   "terms.s2l2": "Prices are in U.S. dollars (USD) and include production",
   "terms.s2l3": "Sales tax is added at checkout where applicable",
   "terms.s2l4":
-    "Shipping within the U.S. costs {fee}; orders of {freeFrom} or more ship free",
+    "Shipping within the U.S. costs {fee} per order, or {trunkFee} if the order includes a trunk mat",
   "terms.s3H": "3. Production & timelines",
   "terms.s3P":
     "Every set is made to order — typically cut, sewn and shipped within 2–3 business days of payment. In busy periods production may take longer; we will notify you of the expected date promptly after your order. Standard USPS / UPS Ground shipping within the U.S. takes 3–7 business days.",
@@ -999,10 +999,10 @@ export const storefront: Dict = {
   "terms.s10PPre": "For any questions: ",
   "root.title": "Elite Car Mats — Premium EVA Floor Mats for Your Car",
   "root.description":
-    "Custom-fit premium EVA car floor mats, hand-cut to your exact make and model. Free US shipping over {freeFrom}. 2-year warranty.",
+    "Custom-fit premium EVA car floor mats, hand-cut to your exact make and model. Shipped to all 50 states. 2-year warranty.",
   "root.ogTitle": "Elite Car Mats — Premium EVA Floor Mats for Your Car",
   "root.ogDesc":
-    "Custom-fit premium EVA floor mats, hand-cut for your exact model. Free U.S. shipping on orders over {freeFrom}.",
+    "Custom-fit premium EVA floor mats, hand-cut for your exact model. Shipped to all 50 states, 2-year warranty.",
   "root.twitterTitle": "Elite Car Mats — Premium EVA Floor Mats",
   "root.twitterDesc": "Custom-fit EVA floor mats for your vehicle. Shipped across the USA.",
   "cat.metaTitle": "Car Mats Catalog",
@@ -1013,14 +1013,14 @@ export const storefront: Dict = {
   "brand.metaNotFound": "Brand not found",
   "brand.metaTitle": "{brand} Floor Mats",
   "brand.metaDesc":
-    "Premium EVA floor mats for {brand}: custom-cut for every model and year. Free U.S. shipping over {freeFrom}.",
+    "Premium EVA floor mats for {brand}: custom-cut for every model and year. Shipped to all 50 states, 2-year warranty.",
   "brand.ogTitle": "{brand} floor mats · Elite Car Mats",
   "brand.ogDesc":
     "Premium EVA floor mats for {brand} — {count} models, cut to your exact year. Made in Rochester, NY.",
   "prod.metaNotFound": "Model not found",
   "prod.metaTitle": "{brand} {model} EVA floor mats",
   "prod.metaDesc":
-    "Custom-cut EVA floor mats for the {brand} {model} ({yMin}–{yMax}). From ${price}. Hand-cut to a dedicated pattern, free shipping over {freeFrom}, 30-day returns.",
+    "Custom-cut EVA floor mats for the {brand} {model} ({yMin}–{yMax}). From ${price}. Hand-cut to a dedicated pattern, 2-year warranty, 30-day returns.",
   "prod.ogTitle": "{brand} {model} — premium EVA floor mats",
   "prod.ogDesc":
     "Cut for your exact {brand} {model}. From ${price}. Made in Rochester, NY.",

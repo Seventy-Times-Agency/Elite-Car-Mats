@@ -12,6 +12,8 @@ import {
   shippingFor,
   SHIPPING_FEE,
   FREE_SHIPPING_FROM,
+  TRUNK_SHIPPING_FEE,
+  isTrunkShippingKey,
   type PriceOverrideMap,
 } from "./pricing";
 import { MAT_SETS_BY_PROFILE } from "@/data/catalog/mat-sets";
@@ -157,20 +159,38 @@ describe("calculateOrderTotal", () => {
 });
 
 describe("shipping", () => {
-  it("charges the flat fee below the threshold and nothing from it", () => {
-    expect(shippingFor(119)).toBe(SHIPPING_FEE);
-    expect(shippingFor(FREE_SHIPPING_FROM - 0.01)).toBe(SHIPPING_FEE);
-    expect(shippingFor(FREE_SHIPPING_FROM)).toBe(0);
-    expect(shippingFor(277)).toBe(0);
+  it("charges the flat fee on every order by default — no free threshold", () => {
+    expect(SHIPPING_FEE).toBe(25);
+    expect(TRUNK_SHIPPING_FEE).toBe(35);
+    expect(FREE_SHIPPING_FROM).toBe(0);
+    expect(shippingFor(119)).toBe(25);
+    expect(shippingFor(500)).toBe(25);
   });
 
-  it("follows admin overrides: fee 0 = always free, threshold 0 = always paid", () => {
+  it("an order with a trunk mat ships at the trunk fee", () => {
+    expect(shippingFor(129, undefined, ["standard.full"])).toBe(25);
+    expect(shippingFor(79, undefined, ["standard.cargo"])).toBe(35);
+    expect(shippingFor(208, undefined, ["standard.full-cargo"])).toBe(35);
+    expect(shippingFor(277, undefined, ["minivan.full-cargo"])).toBe(35);
+    expect(shippingFor(200, undefined, ["standard.full", "accessory.trunk-organizer"])).toBe(25);
+    expect(shippingFor(250, undefined, ["standard.full", "standard.cargo"])).toBe(35);
+  });
+
+  it("trunk keys are cargo and full-cargo only", () => {
+    expect(isTrunkShippingKey("standard.cargo")).toBe(true);
+    expect(isTrunkShippingKey("pickup.full-cargo")).toBe(true);
+    expect(isTrunkShippingKey("standard.full")).toBe(false);
+    expect(isTrunkShippingKey("semi.front")).toBe(false);
+    expect(isTrunkShippingKey("accessory.trunk-organizer")).toBe(false);
+  });
+
+  it("follows admin overrides: fee 0 = free, a threshold brings free shipping back", () => {
     expect(shippingFor(50, new Map([["shipping:fee", 0]]))).toBe(0);
-    expect(shippingFor(500, new Map([["shipping:freeFrom", 0]]))).toBe(SHIPPING_FEE);
-    const ov = new Map([["shipping:fee", 12], ["shipping:freeFrom", 150]]);
+    const ov = new Map([["shipping:fee", 12], ["shipping:trunkFee", 30], ["shipping:freeFrom", 150]]);
     expect(shippingFor(149, ov)).toBe(12);
-    expect(shippingFor(150, ov)).toBe(0);
-    expect(getShippingSettings(ov)).toEqual({ fee: 12, freeFrom: 150 });
+    expect(shippingFor(149, ov, ["standard.cargo"])).toBe(30);
+    expect(shippingFor(150, ov, ["standard.cargo"])).toBe(0);
+    expect(getShippingSettings(ov)).toEqual({ fee: 12, trunkFee: 30, freeFrom: 150 });
   });
 });
 
@@ -202,8 +222,14 @@ describe("per-product shipping", () => {
     expect(shippingFor(150, ov, ["standard.full", "semi.front", "accessory.trunk-organizer"])).toBe(40);
   });
 
-  it("the free threshold still wins", () => {
-    const ov = new Map([["shipping:semi.front", 40]]);
-    expect(shippingFor(FREE_SHIPPING_FROM, ov, ["semi.front"])).toBe(0);
+  it("a per-product fee beats the trunk default", () => {
+    const ov = new Map([["shipping:standard.cargo", 30]]);
+    expect(shippingFor(79, ov, ["standard.cargo"])).toBe(30);
+    expect(shippingFor(208, ov, ["standard.full-cargo"])).toBe(TRUNK_SHIPPING_FEE);
+  });
+
+  it("an admin free threshold still wins", () => {
+    const ov = new Map([["shipping:semi.front", 40], ["shipping:freeFrom", 200]]);
+    expect(shippingFor(200, ov, ["semi.front"])).toBe(0);
   });
 });
